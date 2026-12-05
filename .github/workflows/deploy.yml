@@ -1,0 +1,35 @@
+name: Deploy to Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # ขึ้นเฉพาะไฟล์ของเว็บ (ไม่รวมไฟล์ตั้งค่า/README)
+      - name: Collect site files
+        run: |
+          mkdir -p dist
+          cp index.html app.js app.css config.js dist/
+
+      # ขึ้นเว็บที่ https://design-tracker-dde92.web.app
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DESIGN_TRACKER }}
+          projectId: design-tracker-dde92
+          channelId: live
